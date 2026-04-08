@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار بوصلة ريادة الأعمال - HTU</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h1 { color: #005a87; text-align: center; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .question { margin-bottom: 25px; display: none; }
+        .question.active { display: block; }
+        .options { list-style: none; padding: 0; }
+        .options li { margin: 10px 0; }
+        button { background-color: #005a87; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        button:hover { background-color: #003f5e; }
+        .result { display: none; text-align: center; }
+        .category-box { background: #e7f3f9; padding: 20px; border-radius: 10px; margin-top: 20px; border-right: 5px solid #005a87; }
+        .progress-bar { height: 10px; background: #ddd; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #005a87; width: 0%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏔️ بوصلة تسلق جبل ريادة الأعمال</h1>
+    <p style="text-align: center;">اكتشف نمطك الريادي بناءً على قيمك ومنهجيتك في العمل.</p>
+
+    <div id="quiz-parts">
+        </div>
+
+    <div id="result-area" class="result">
+        <h2>نتيجتك النهائية</h2>
+        <div id="category-display" class="category-box"></div>
+        <button onclick="location.reload()" style="margin-top: 20px;">إعادة الاختبار</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "لماذا تستيقظ الساعة 4 صباحاً للبدء بهذا التسلق؟", options: [
+            { t: "لبناء حل تقني يغير حياة الملايين.", c: "A" },
+            { t: "لضمان حصول مجتمعي على الخدمات الأساسية التي يحتاجها.", c: "B" },
+            { t: "لحل أزمة بيئية أو اجتماعية، حتى لو لم تكن مربحة جداً.", c: "C" },
+            { t: "لتحقيق الحرية الشخصية والقيام بما أحب كل يوم.", c: "D" },
+            { t: "للابتكار داخل مؤسستي الحالية باستخدام مواردهم الضخمة.", c: "E" }
+        ]},
+        { q: "كيف تشعر تجاه 'الترس والمعدات' (الموارد والمخاطر)؟", options: [
+            { t: "أريد التحرك بسرعة، كسر القواعد، والتعلم من البيانات.", c: "A" },
+            { t: "أريد خريطة مجربة ومعدات مقدمة من شريك مستقر (Franchise).", c: "B" },
+            { t: "سعيد بالبدء بلا شيء تقريباً وبناء القيمة ببطء.", c: "C" },
+            { t: "أفضل تسلق قمم صغيرة ممتعة على قمة واحدة ضخمة ومرهقة.", c: "D" },
+            { t: "لا أتسلق إلا ببدلة أكسجين عالية التقنية (R&D متطور).", c: "E" }
+        ]},
+        { q: "ما هو شكل 'القمة' بالنسبة لك؟", options: [
+            { t: "شركة 'Unicorn' بمليارات الدولارات وتأثير عالمي.", c: "A" },
+            { t: "عالم مستدام تترك فيه شركتي بصمة كربونية صفرية.", c: "B" },
+            { t: "عمل محلي ناجح يوفر لي دخلاً مستقلاً ومستقراً.", c: "C" },
+            { t: "أسلوب حياة يدعم شغفي، وليس العكس.", c: "D" },
+            { t: "إرث من علامات تجارية وشركات متعددة أطلقتها بنجاح.", c: "E" }
+        ]},
+        { q: "حدث انهيار صخري (فشل). ما هو رد فعلك الداخلي؟", options: [
+            { t: "هذه فرصة للتعلم. ماذا تقول البيانات عن سبب السقوط؟", c: "A" },
+            { t: "سأتحقق من دليل الإرشادات أو استشارة المدير للخطة البديلة.", c: "B" },
+            { t: "طالما المجتمع المحيط بخير، سنجد طريقاً أبطأ وأكثر أماناً.", c: "C" },
+            { t: "إذا كان هذا الطريق مرهقاً جداً، سأنتقل لتسلق أكثر متعة.", c: "D" },
+            { t: "لقد نجوت من سقطات أكبر؛ سأبدأ فوراً بمسار جديد تماماً.", c: "E" }
+        ]},
+        { q: "مع من تتسلق؟ (فريقك المفضل)", options: [
+            { t: "فريق 'Sprint' سريع يغير تكتيكاته كل أسبوع.", c: "A" },
+            { t: "منظمة ضخمة بميزانيات عميقة وسلسلة قيادة واضحة.", c: "B" },
+            { t: "مجموعة من المتطوعين المكرسين لقضية اجتماعية مشتركة.", c: "C" },
+            { t: "أفضل التسلق بمفردي أو مع مجموعة صغيرة جداً من الأصدقاء.", c: "D" },
+            { t: "مجموعة متغيرة من الخبراء أقودهم من مشروع لآخر.", c: "E" }
+        ]},
+        { q: "كيف تنظر للمتسلقين الآخرين (المنافسين)؟", options: [
+            { t: "هم معايير للمقارنة؛ يجب أن أكون الأول أو الأفضل لأزيحهم.", c: "A" },
+            { t: "هم جيران؛ هناك مساحة للجميع في هذا المجتمع.", c: "B" },
+            { t: "شركاء محتملون؛ يجب أن نتعاون لحل الأزمات الكبرى.", c: "C" },
+            { t: "لا أهتم بهم؛ أنا أنافس أهدافي الشخصية فقط.", c: "D" },
+            { t: "هم أساتذتي؛ أدرس تسلقاتهم السابقة لأتجنب أخطاءهم.", c: "E" }
+        ]},
+        { q: "ما هو الكتاب الذي ستحمله في حقيبة ظهرك؟", options: [
+            { t: "دليل في البرمجة أو تكنولوجيا المستقبل.", c: "A" },
+            { t: "كتاب في الإدارة والقيادة المؤسسية.", c: "B" },
+            { t: "كتاب عن الحفاظ على البيئة والأثر الاجتماعي.", c: "C" },
+            { t: "رواية ملهمة أو كتاب عن التأمل.", c: "D" },
+            { t: "سيرة ذاتية لرائد أعمال بنى إمبراطوريات متعددة.", c: "E" }
+        ]},
+        { q: "كيف تتخذ قراراتك أثناء التسلق؟", options: [
+            { t: "بناءً على الاختبارات السريعة والنتائج الرقمية.", c: "A" },
+            { t: "بناءً على التقاليد وما ثبت نجاحه تاريخياً.", c: "B" },
+            { t: "بناءً على ما يحقق أكبر فائدة لأكبر عدد من الناس.", c: "C" },
+            { t: "بناءً على حدسي وما يجعني أشعر بالسعادة.", c: "D" },
+            { t: "بناءً على رؤية استراتيجية بعيدة المدى.", c: "E" }
+        ]},
+        { q: "ما هي أكبر مخاوفك في الرحلة؟", options: [
+            { t: "أن أكون بطيئاً جداً ويفوتني السوق.", c: "A" },
+            { t: "أن أفقد دعم المؤسسة أو الشريك الممول.", c: "B" },
+            { t: "أن أضحي بمبادئي من أجل الربح السريع.", c: "C" },
+            { t: "أن يستهلك العمل حياتي الخاصة وصحتي.", d: "D" },
+            { t: "أن يتوقف عقلي عن إنتاج أفكار جديدة.", c: "E" }
+        ]},
+        { q: "بعد الوصول للقمة، ماذا ستفعل؟", options: [
+            { t: "أبحث عن قمة أعلى وأصعب فوراً.", c: "A" },
+            { t: "أقوم بتدريب الآخرين على نفس المسار.", c: "B" },
+            { t: "أبني ملجأ مستداماً عند القمة لخدمة الآخرين.", c: "C" },
+            { t: "أستمتع بالمنظر وأقضي وقتاً طويلاً في الراحة.", c: "D" },
+            { t: "أهبط سريعاً لأبدأ تسلق جبل مختلف تماماً.", c: "E" }
+        ]}
+    ];
+
+    let currentQuestion = 0;
+    let scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+
+    const quizParts = document.getElementById('quiz-parts');
+
+    function renderQuestion() {
+        const qData = questions[currentQuestion];
+        let html = `<div class="question active">
+            <h3>السؤال ${currentQuestion + 1}: ${qData.q}</h3>
+            <ul class="options">`;
+        
+        qData.options.forEach((opt, index) => {
+            html += `<li><button onclick="nextQuestion('${opt.c}')">${opt.t}</button></li>`;
+        });
+
+        html += `</ul></div>`;
+        quizParts.innerHTML = html;
+    }
+
+    window.nextQuestion = function(category) {
+        scores[category]++;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            renderQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizParts.style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        
+        const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+        const top = sorted[0][0];
+        
+        let resultText = "";
+        if(top === 'A') resultText = "<strong>النمط: رائد الأعمال التقني المتوسع (The Scalable Techie)</strong><br>أنت تعيش من أجل الابتكار الجذري والنمو السريع. نصيحة دراكر لك: ركز على 'المعرفة الجديدة' ولكن احذر من مخاطر التوقيت!";
+        if(top === 'B') resultText = "<strong>النمط: رائد الأعمال المؤسسي (The Intrapreneur)</strong><br>أنت بارع في استخدام الموارد المتاحة لتحسين الأنظمة. نصيحة دراكر: ابحث عن 'حاجة العملية' داخل مؤسستك.";
+        if(top === 'C') resultText = "<strong>النمط: رائد الأعمال الاجتماعي (The Social Guardian)</strong><br>هدفك هو الأثر قبل الربح. نصيحة دراكر: الابتكار الاجتماعي يحتاج لنفس الانضباط الذي يحتاجه الابتكار التجاري.";
+        if(top === 'D') resultText = "<strong>النمط: رائد أعمال أسلوب الحياة (The Lifestyle Climber)</strong><br>أنت تريد العمل ليخدم حياتك. نصيحة دراكر: حتى العمل الصغير يحتاج لـ 'تخلي ممنهج' عن الأنشطة غير المفيدة.";
+        if(top === 'E') resultText = "<strong>النمط: رائد الأعمال المتسلسل (The Serial Innovator)</strong><br>أنت تعشق 'البدايات' وبناء الأنظمة. نصيحة دراكر: لا تشتت نفسك كثيراً، الابتكار الناجح يتطلب التركيز.";
+
+        document.getElementById('category-display').innerHTML = resultText;
+    }
+
+    renderQuestion();
+</script>
+
+</body>
+</html>
